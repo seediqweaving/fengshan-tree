@@ -1,0 +1,500 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>豐山村 磐石鼓天賦樹</title>
+<meta name="claude:search" content="豐山村磐石鼓的天賦樹調查工具。把村落規劃心智圖變成遊戲天賦樹，以放射狀天賦圖讓每位參與者點亮最想發展的項目，也能新增自己的天賦提案。前台給參與者點選與提案，後台給管理者設定、看長條圖統計並匯出 CSV 供下一輪調查分析。類似技能樹、投票問卷。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--fg:#1d2a24;--mut:#66726c;--card:#fff;--ln:#c5cdc8;--a:#1f8fd6;--b:#2f9e6a;--lk:#9aa5a0;--ac:#e0a21b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171a;--fg:#e6ece8;--mut:#93a09a;--card:#1b2226;--ln:#3a464a;--a:#4db3ff;--b:#52c78f;--lk:#6b7873}}
+:root[data-theme="dark"]{--bg:#12171a;--fg:#e6ece8;--mut:#93a09a;--card:#1b2226;--ln:#3a464a;--a:#4db3ff;--b:#52c78f;--lk:#6b7873}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
+header{padding:10px 14px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+h1{font-size:17px;margin:0;flex:1 1 auto}
+.chip{background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:2px 12px;font-weight:600}
+.chip b{color:var(--ac)}
+nav{display:flex;gap:4px;padding:8px 14px;border-bottom:1px solid var(--ln)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 4px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:var(--card);color:var(--fg);box-shadow:0 0 0 1px var(--ln)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;overflow:auto}
+.pad{padding:14px;max-width:760px;margin:0 auto;width:100%;box-sizing:border-box}
+.bar-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;color:var(--mut);font-size:12.5px}
+button.btn{border:1px solid var(--ln);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#241a00;font-weight:700}
+#tree{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+h2{font-size:15px;margin:20px 0 8px}h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:minmax(80px,28%) 1fr 34px;gap:8px;align-items:center;margin:5px 0}
+.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trk{background:var(--card);border:1px solid var(--ln);border-radius:6px;height:14px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--a)}.trk i.g{background:var(--b)}.trk i.n{background:var(--ac)}
+.row b{text-align:right}
+.mut{color:var(--mut);font-size:12.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:1px 10px;font-size:12.5px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin:8px 0}
+.li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln)}
+#tree{overflow:hidden;position:relative;background:radial-gradient(ellipse at center,#1d2733 0%,#0e141b 62%,#080b10 100%)}
+#sv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+#sv:active{cursor:grabbing}
+svg text{dominant-baseline:central;pointer-events:none}
+.ring{fill:none;stroke:#fff;stroke-opacity:.07;stroke-dasharray:2 9;stroke-width:2}
+.star{fill:#cfe3ff}
+.b0{--c:#5aa7ff}.b1{--c:#3fd0a0}.b2{--c:#ff9f5a}.b3{--c:#4cc9f0}.b4{--c:#7bd88f}.b5{--c:#c78bff}.b6{--c:#ff7aa8}.b7{--c:#c6e65a}
+.e{fill:none;stroke:#3a4757;stroke-width:3;stroke-linecap:round}
+.e.av{stroke:var(--c);stroke-opacity:.6}
+.e.on{stroke:#f2b84b;stroke-width:5;filter:drop-shadow(0 0 5px #f2b84b)}
+.nd{cursor:pointer}.hit{fill:transparent}
+.nd .fr{fill:#0f151c;stroke:#5a6878;stroke-width:3}
+.nd .in{fill:#1a232d}
+.nd .or{fill:none;stroke:var(--c);stroke-opacity:.35;stroke-width:2}
+.nd.avail .fr{stroke:var(--c);animation:pl 2.4s ease-in-out infinite}
+.nd.avail .in{fill:#16222d}
+.nd.sel .fr{stroke:#f2b84b;stroke-width:4;filter:drop-shadow(0 0 8px #f2b84b)}
+.nd.sel .or{stroke:#f2b84b;stroke-opacity:.8}
+.nd.sel .in{fill:var(--c)}.gl{fill:url(#gW);pointer-events:none}
+.nd .or2{fill:none;stroke:var(--c);stroke-opacity:.3;stroke-width:1.5;stroke-dasharray:3 5}.nd.sel .or{animation:pl 3s ease-in-out infinite}
+.nd.lock{opacity:.45}
+.nd:hover .fr{filter:drop-shadow(0 0 9px var(--c))}.nd.sel:hover .fr{filter:drop-shadow(0 0 12px #ffd37a)}
+@keyframes pl{50%{stroke-opacity:.4}}
+.lb{font-size:13px;fill:#dbe4ee;paint-order:stroke;stroke:#080b10;stroke-width:4px;stroke-linejoin:round}
+.t1 .lb{font-size:17px;font-weight:700;fill:#fff}.t2 .lb{font-size:15px;font-weight:600}
+.nd.lock .lb{fill:#8b97a5}.nd.sel .lb{fill:#ffe3a0}
+.nd.root .fr{fill:#2a1f08;stroke:#f2b84b;stroke-width:4;filter:drop-shadow(0 0 16px #f2b84b)}
+.nd.root .in{fill:url(#gR)}.nd.root{cursor:default}
+.rt{font-size:16px;font-weight:800;fill:#2a1f08;text-anchor:middle}
+.bd circle{fill:#f2b84b}.bd text{fill:#241a00;font-size:11px;font-weight:700;text-anchor:middle}
+#tip{position:absolute;z-index:5;max-width:250px;background:rgba(14,20,27,.96);color:#e6edf5;border:1px solid #f2b84b;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.5;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.tt{font-weight:700;font-size:14.5px;color:#ffe3a0}.tp{color:#8fa0b3;font-size:12px}.td{margin:6px 0}.ts{font-size:12px;color:#9fd3ff;margin-top:4px}
+#grp{width:auto;margin:0;padding:3px 8px;border-radius:99px;font-size:13px}
+.ic{text-anchor:middle}.nd.lock .ic{filter:grayscale(1)}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(14,20,27,.88);color:#ffe3a0;border:1px solid rgba(242,184,75,.4);border-radius:99px;padding:5px 14px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:4}
+#sum,#ed,#intro{position:absolute;left:12px;right:12px;bottom:12px;max-width:420px;max-height:60%;overflow:auto;background:rgba(14,20,27,.97);color:#e6edf5;border:1px solid #f2b84b;border-radius:12px;padding:12px 14px;z-index:6;font-size:13.5px}
+#ed{max-width:380px}#ed label{display:block}
+#ed input,#ed select,#ed textarea{background:#18222c;color:#e6edf5;border-color:#3a4757;margin:3px 0 8px}
+.nd.ed .hit{stroke:#fff;stroke-width:2;stroke-dasharray:5 4}#tree.edit .nd{cursor:cell}
+#wel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,11,16,.78);z-index:8;padding:16px}
+.wc{max-width:340px;background:#0e141b;color:#e6edf5;border:1px solid #f2b84b;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.7}.wc p{margin:8px 0}
+@media (prefers-reduced-motion:reduce){.nd.avail .fr,.nd.sel .or{animation:none}}
+#q{margin:0}
+#qres{position:absolute;left:14px;right:14px;top:100%;z-index:9;max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--ln);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none}
+.qi{padding:8px 12px;border-bottom:1px solid var(--ln);cursor:pointer;display:flex;flex-direction:column}.qi span,.qm{color:var(--mut);font-size:12px}.qm{padding:8px 12px}
+.nd.qd{opacity:.2}.e.qd{opacity:.12}.nd.qa{opacity:.75}.nd.qs,.nd.qw{opacity:1}
+.nd.qs .fr{stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 10px #fff)}.nd.qw .fr{stroke:#fff;stroke-opacity:.7;stroke-width:3}
+.ck{display:block;margin:8px 0}.ck input{width:auto;margin:0 8px 0 0}
+#abar:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:0}
+#abar button{border:1px solid var(--ln);background:var(--card);color:var(--fg);border-radius:12px;padding:12px 2px;font:inherit;font-weight:700;cursor:pointer}
+#abar button.on{background:var(--ac);border-color:var(--ac);color:#241a00}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nums .card{text-align:center}.nums b{display:block;font-size:30px;color:var(--ac)}
+summary{cursor:pointer;font-weight:700;margin:20px 0 10px}
+.it{margin:10px 0}.it>div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px}.it small{color:var(--mut)}.it b{white-space:nowrap}
+body:not(.adm) #lgb{display:none}
+body.adm #grp,body.adm .chip,body.adm #wel,body.adm #lgx,body.adm nav [data-t="add"],body.adm #edb,body.adm #sumb,body.adm #reset{display:none!important}
+body.adm #lg{background:var(--bg)!important}
+#fold{position:absolute;top:48px;right:10px;z-index:7;border:1px solid #f2b84b;background:rgba(14,20,27,.9);color:#ffe3a0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+body.fold header,body.fold nav,body.fold .sbar,body.fold .bar-tools{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🌿 豐山村 磐石鼓天賦樹</h1><span class="chip">已點 <b id="pts">0</b><span id="bud"></span></span><select id="grp" title="選填，幫助我們分析不同族群的想法"></select><span class="mut" id="st">連線中…</span><button class="btn" id="lgb">管理者登入</button></header>
+<nav><button data-t="tree" class="on">天賦樹</button><button data-t="stats" style="display:none">統計</button><button data-t="add">＋提案與意見</button><button data-t="admin" style="display:none">⚙ 後台</button></nav>
+<div id="lg" style="display:none;position:fixed;inset:0;z-index:20;background:rgba(8,11,16,.7);align-items:center;justify-content:center;padding:16px"><form class="card" id="lgf" style="width:100%;max-width:300px"><label>管理密碼<input type="password" id="lgk" autocomplete="current-password"></label><button class="btn pri">登入</button> <button type="button" class="btn" id="lgx">取消</button> <div class="mut" id="lgm"></div></form></div>
+<div id="wel" style="display:none"><div class="wc"><div class="tt" style="font-size:17px">歡迎來到豐山村 磐石鼓 🌿</div><p>這是一棵「天賦樹」，請點亮你最希望村子發展的方向。</p><p>① 直接點想要的項目，路徑會自動亮起<br>② 長按節點可以看說明<br>③ 雙指縮放、拖曳移動；上方「活動規劃」「場域設計」可快速跳到兩大主線<br>④ 想到沒列出的點子，到「＋新增天賦」告訴我們</p><p class="tp">沒有標準答案，點你真正想要的就好。</p><button class="btn pri" id="welb">開始</button></div></div>
+<main>
+<div class="view" id="vtree" style="display:flex;flex-direction:column">
+<div class="sbar" style="position:relative;padding:8px 14px 0"><input id="q" type="search" placeholder="🔍 搜尋天賦，例如：竹、水、藝術" autocomplete="off"><div id="qres"></div></div>
+<div class="bar-tools"><span>直接點想要的項目；長按或滑鼠移上去看說明</span><label id="heatl" style="display:none"><input type="checkbox" id="heat" style="width:auto;margin:0 4px 0 0">顯示人氣</label><button class="btn" id="zi">＋</button><button class="btn" id="zo">－</button><button class="btn" id="zf">全覽</button><button class="btn" id="fa">活動規劃</button><button class="btn" id="fbb">場域設計</button><button class="btn" id="edb" style="display:none">✏️ 編輯模式</button><button class="btn" id="sumb">我的選擇</button><button class="btn" id="reset">重置我的選擇</button></div>
+<div id="tree"><svg id="sv" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gA"><stop offset="0" stop-color="#a6e4ff"/><stop offset="1" stop-color="#1b7fc4"/></radialGradient><radialGradient id="gB"><stop offset="0" stop-color="#b0f3cf"/><stop offset="1" stop-color="#1f8a58"/></radialGradient><radialGradient id="gW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="gR"><stop offset="0" stop-color="#ffeeb5"/><stop offset="1" stop-color="#d99a1e"/></radialGradient></defs><g id="wd"></g></svg><div id="tip" style="display:none"></div><button id="fold" type="button">▲ 收起面板</button><div id="hint">直接點亮你最想發展的項目</div><div id="sum" style="display:none"></div><div id="ed" style="display:none"></div><div id="intro" style="display:none"></div></div></div>
+<div class="view" id="vstats" hidden><div class="pad" id="abar" hidden><button data-a="sum">📊 總覽</button><button data-a="ops">💬 意見</button><button data-a="intro">✏️ 改介紹</button><button data-a="set">⚙️ 設定</button></div><div class="pad" id="stats"></div><div class="pad" id="adm" hidden><div data-s="ops"><h2>居民意見</h2><div id="ops"></div></div><div data-s="intro"><h2>修改末端節點介紹</h2><p class="mut">改完按該項目的「儲存」。清空後儲存會回到預設介紹。</p><div id="intros"></div></div></div></div>
+<div class="view" id="vadd" hidden><div class="pad">
+<h2>我的想法與意見</h2>
+<label>想談哪個項目<select id="opn"></select></label>
+<label>想說的話（只有管理者看得到）<textarea id="opt" maxlength="500" rows="4" placeholder="例如：步道想做，但希望先整理停車的地方"></textarea></label>
+<button class="btn pri" id="opb">送出意見</button> <span class="mut" id="opm"></span>
+<h2>提出新的天賦</h2>
+<p class="mut">掛在你覺得合適的節點下面，所有人都會在樹上看到，並可以點亮它。</p>
+<label>掛在哪個節點下<select id="par"></select></label>
+<label>天賦名稱（最多 14 字）<input id="lab" maxlength="14" placeholder="例如：夜間星空導覽"></label>
+<label>說明（選填，滑鼠移上去時會顯示）<textarea id="ldesc" maxlength="200" rows="3" placeholder="簡單寫下這個天賦要做什麼"></textarea></label>
+<button class="btn pri" id="addb">新增到天賦樹</button> <span class="mut" id="addm"></span>
+<h2>大家提出的新天賦</h2><div id="plist"></div></div></div>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=(l,...k)=>({l,k});
+const BASE=n("豐山村 磐石鼓",
+n("活動規劃與工坊體驗",
+ n("遊客體驗",
+  n("廟慶",n("與藝術媒合",n("光雕秀"))),
+  n("磐石節",n("輕旅行"),n("在地特產體驗"),n("市集")),
+  n("山谷與溪流",n("戲水"),n("步道健行",n("生態導覽")))),
+ n("工作坊",
+  n("竹子",n("餐具"),n("竹編"),n("筍乾"),n("竹筒酒")),
+  n("石頭",n("彩繪"),n("結晶"),n("雕刻")),
+  n("農作物",n("加工",n("蔬菜乾"),n("軟糖")),n("醃漬"),n("釀酒"),n("水源",n("搓愛玉")))),
+ n("攝影記憶",n("新舊照片對比"),n("災害前後紀錄"),n("老照片募集"))),
+n("場域設計與地景規劃",
+ n("山林地",n("溪邊公園",n("休閒活動園區"),n("常態型藝術空間"))),
+ n("環境亮點",n("菜園",n("藝術小物擺設"),n("磐石村 IP 擺設")),n("住家"),n("路邊")),
+ n("閒置空間與物件",
+  n("廢棄住宅",n("整修與再利用",n("回饋村民"),n("活動場地"),n("藝術家駐村地"),n("商店",n("店面"),n("無人商店")))),
+  n("苦茶油製造廠",n("整修",n("維護",n("故事館")))),
+  n("廢棄水塔",n("翻新整修",n("水源存放"),n("消防用水")),n("建築方面再利用",n("展場中心"),n("輕旅"),n("藝術家駐村地"),n("緊急避難屋"))))));
+const LEAF={"新舊照片對比":"在老照片的拍攝地點重拍一張，並排展示村子的變化。","災害前後紀錄":"對照天然災害前後的影像，記錄復原過程，提醒大家防災。","老照片募集":"邀請村民提供老照片，並說說照片背後的故事。","光雕秀":"用燈光投影在廟宇或建築上，結合廟慶，讓夜晚也有看點。","輕旅行":"串起磐石節與村內景點的短程走讀行程，讓遊客放慢腳步認識村子。","在地特產體驗":"讓遊客試吃、動手做在地特產，認識它們的來歷。","市集":"在磐石節擺攤，讓村民販售農產、手作與小吃。","戲水":"利用山谷溪流規劃親水活動，需一併考慮安全與環境維護。","生態導覽":"沿步道由解說員帶路，認識山林裡的動植物。","餐具":"用竹子製作杯、碗、筷等器具，做完可以帶回家。","竹編":"學習基本編法，做出籃子或小飾品。","筍乾":"體驗採筍後的處理與曬製過程。","竹筒酒":"以竹筒盛裝酒品，做成有山村特色的伴手禮。","彩繪":"在石頭上作畫，做成紀念品或村內擺飾。","結晶":"認識石頭的結晶紋理，並嘗試做成小飾品。","雕刻":"在石材上刻字或圖案，做出自己的作品。","蔬菜乾":"把盛產的蔬菜曬製保存，減少浪費。","軟糖":"用在地作物熬製軟糖，適合親子一起做。","醃漬":"學習用傳統方式醃製當季作物。","釀酒":"認識用在地作物與水源釀酒的過程。","搓愛玉":"親手搓洗愛玉子，看它凝結後現場享用。","休閒活動園區":"在溪邊公園規劃可散步、野餐、辦活動的空間。","常態型藝術空間":"在溪邊公園設置長期開放的展示與創作場所。","藝術小物擺設":"在菜園放置手作藝術品，讓田間也能逛。","磐石村 IP 擺設":"用村子的代表角色或圖像做擺飾，加深遊客印象。","住家":"美化住家門面與庭院，讓生活空間成為村景的一部分。","路邊":"整理道路沿線，加上指標與小型裝置。","回饋村民":"整修後的空間提供村民使用，例如聚會或共學。","活動場地":"作為工作坊、展覽或聚會的場地。","藝術家駐村地":"提供藝術家住宿與創作空間，和村民一起做作品。","店面":"出租或共同經營，販售在地商品與餐飲。","無人商店":"以自助付款方式販售農產與手作，節省人力。","故事館":"展示苦茶油製作的歷史、器具與村民的故事。","水源存放":"修復水塔作為儲水設施。","消防用水":"保留儲水供山區火災時取用。","展場中心":"把水塔改造成展覽空間。","輕旅":"改造成旅人短暫停留、休息的小據點。","緊急避難屋":"在颱風或災害時提供臨時避難與物資存放。"};
+let RS=190,gap=110;const DEFLINKS={"r.1.1.0.0":["r.1.1.1","r.1.1.2"],"r.1.1.0.1":["r.1.1.1","r.1.1.2"]};const GROUPS=["村民","遊客","藝術工作者","其他"],ICON={"攝影記憶":"📷","新舊照片對比":"🖼️","災害前後紀錄":"🌀","老照片募集":"📮","活動規劃與工坊體驗":"🎪","場域設計與地景規劃":"🗺️","遊客體驗":"🧭","工作坊":"🛠️","廟慶":"🏮","與藝術媒合":"🖼️","光雕秀":"✨","磐石節":"🎉","輕旅行":"🎒","在地特產體驗":"🛍️","市集":"🛒","山谷與溪流":"⛰️","戲水":"🏊","步道健行":"🥾","生態導覽":"🦋","竹子":"🎋","餐具":"🍽️","竹編":"🧺","筍乾":"🌱","竹筒酒":"🍶","石頭":"🪨","彩繪":"🎨","結晶":"💎","雕刻":"🗿","農作物":"🌾","加工":"⚙️","蔬菜乾":"🥬","軟糖":"🍬","醃漬":"🫙","釀酒":"🍺","水源":"💧","搓愛玉":"🥤","山林地":"🌲","溪邊公園":"🏞️","休閒活動園區":"🎡","常態型藝術空間":"🏛️","環境亮點":"⭐","菜園":"🥕","住家":"🏡","路邊":"🛣️","藝術小物擺設":"🪆","磐石村 IP 擺設":"🪧","閒置空間與物件":"🔑","廢棄住宅":"🏚️","整修與再利用":"♻️","回饋村民":"🤝","活動場地":"🎤","藝術家駐村地":"🧑‍🎨","商店":"🏬","店面":"🏪","無人商店":"🤖","苦茶油製造廠":"🏭","整修":"🔨","維護":"🔧","故事館":"📖","廢棄水塔":"🗼","翻新整修":"🧱","水源存放":"🚰","消防用水":"🚒","建築方面再利用":"🏗️","展場中心":"🏟️","輕旅":"🧳","緊急避難屋":"⛑️"};
+let nodes=[],byId={},customs=[],picksMap={},mine=new Set(),counts={},N=0,uid="local",db=null,loaded=false,tab="tree",canWrite=true,budget=0,isAdmin=false,isOwner=false,notes={},meta={},editMode=false,edId=null,admSel="",grp="",grpMap={},statGrp="",showStats=false,allowAdd=true,isOpen=true,round=null,cam={cx:0,cy:0,s:2},MX=0;
+function build(){
+ nodes=[];byId={};
+ (function w(x,p,d,id,br){const m=meta[id],o={id,l:(m&&m.name)||x.l,base:x.l,p,d,br,kids:[]};nodes.push(o);byId[id]=o;if(p)p.kids.push(o);x.k.forEach((c,i)=>w(c,o,d+1,id+"."+i,d==0?i:br))})(BASE,null,0,"r",0);
+ customs.slice().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(c=>{const p=byId[c.parent];if(!p||byId[c.id])return;const m=meta[c.id],o={id:c.id,l:(m&&m.name)||c.label,base:c.label,p,d:p.d+1,br:p.br,kids:[],custom:1,by:c.by,raw:c.raw,desc:c.desc};nodes.push(o);byId[c.id]=o;p.kids.push(o)});
+ nodes.forEach(o=>{const m=meta[o.id],ids=m&&Array.isArray(m.links)?m.links:(DEFLINKS[o.id]||[]);o.lk=ids.map(i=>byId[i]).filter(x=>x&&x.p&&x!==o.p&&x.d<o.d)});
+ let kc=0;nodes.forEach(o=>{if(o.d===2)o.cc=2+(kc++%6)});nodes.forEach(o=>{if(o.d<2)o.col=o.br;else{let t=o;while(t.d>2)t=t.p;o.col=t.cc}});
+ const lc=o=>o.lc=o.kids.length?o.kids.reduce((a,k)=>a+lc(k),0):1;lc(nodes[0]);
+ (function w(o,a0,a1){o.a=(a0+a1)/2;let t=a0;o.kids.forEach(k=>{const sp=(a1-a0)*k.lc/o.lc;w(k,t,t+sp);t+=sp})})(nodes[0],-Math.PI/2,Math.PI*1.5);
+ let need=150;const by={};nodes.forEach(o=>{if(o.d)(by[o.d]=by[o.d]||[]).push(o.a)});
+ for(const d in by){const a=by[d].slice().sort((x,y)=>x-y);if(a.length<2)continue;let m=2*Math.PI-(a[a.length-1]-a[0]);for(let i=1;i<a.length;i++)m=Math.min(m,a[i]-a[i-1]);if(m>1e-6)need=Math.max(need,gap/(2*Math.sin(Math.min(m,Math.PI)/2))/d)}
+ RS=Math.ceil(need/10)*10;MX=0;nodes.forEach(o=>{const r=o.d*RS;o.x=r*Math.cos(o.a);o.y=r*Math.sin(o.a);MX=Math.max(MX,r)});
+}
+function reach(o){return !o.p.p||mine.has(o.p.id)||o.lk.some(x=>mine.has(x.id))}
+function canPick(o){return true}
+function need(o){const a=[];for(let x=o;x.p&&!mine.has(x.id);x=x.p){a.push(x.id);if(reach(x))break}return a}
+function prune(){let ch=true;while(ch){ch=false;nodes.forEach(x=>{if(x.p&&mine.has(x.id)&&!reach(x)){mine.delete(x.id);ch=true}})}}
+function desc(o,a=[]){a.push(o.id);o.kids.forEach(k=>desc(k,a));return a}
+function path(o){const a=[];for(;o&&o.p;o=o.p)a.unshift(o.l);return a.join(" › ")}
+function tally(g){const c={};let n=0;for(const u in picksMap){const ids=picksMap[u];if(!ids.length)continue;if(g&&(grpMap[u]||"未填")!==g)continue;n++;ids.forEach(i=>c[i]=(c[i]||0)+1)}return{c,n}}
+function stats(){const t=tally(statGrp);counts=t.c;N=t.n}
+function sync(){
+ const ids=[...mine].filter(i=>byId[i]);mine=new Set(ids);picksMap[uid]=ids;stats();
+ document.getElementById("pts").textContent=mine.size;document.getElementById("bud").textContent=budget?" / "+budget:"";
+}
+let svt;function save(){
+ clearTimeout(svt);if(!db)return;
+ svt=setTimeout(()=>db.doc("picks/"+uid).set({ids:[...mine],grp,t:Date.now()}).catch(()=>{setSt("儲存失敗，請檢查網路後再點一次")}),500);
+}
+function setSt(t){document.getElementById("st").textContent=t}
+function toggle(id){
+ const o=byId[id];if(!o||!o.p)return;
+ if(!isOpen&&!isAdmin){flash("調查已關閉，目前僅供瀏覽");return}
+ if(mine.has(id)){mine.delete(id);prune()}
+ else{const add=need(o);if(budget&&mine.size+add.length>budget){flash("超過點數上限 "+budget+"，先取消一些再選");return}add.forEach(i=>mine.add(i))}
+ sync();save();render()
+}
+const descOf=o=>notes[o.id]||o.desc||(!o.custom&&!o.kids.length&&LEAF[o.base])||"";
+const stText=()=>!db?"單機模式":!canWrite?"僅瀏覽":!isOpen?"調查已關閉（僅供瀏覽）":"多人同步中";
+function flash(t){setSt(t);setTimeout(()=>setSt(stText()),2200)}
+let q="";const qs1=new Set(),qs2=new Set(),qa=new Set();
+const SYN=[["水","水源","溪","戲水","愛玉","消防","釀酒"],["竹","竹子","竹編","筍","竹筒"],["藝術","駐村","光雕","彩繪","雕刻","展場","藝術家"],["吃","食","餐","醃","釀","筍乾","軟糖","蔬菜","市集","特產","愛玉"],["住","旅","輕旅","避難","住家"],["石","石頭","結晶","雕刻","彩繪"],["賣","店","商店","市集","無人"],["玩","遊","戲水","步道","健行","導覽","園區","光雕","廟慶","節"],["修","整修","維護","翻新","再利用"]];
+function runSearch(){qs1.clear();qs2.clear();qa.clear();const tk=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!tk.length)return;
+ nodes.filter(o=>o.p).forEach(o=>{const a=(o.l+" "+(o.base||"")+" "+descOf(o)).toLowerCase(),p=path(o).toLowerCase();let ok=true,strong=true;
+  for(const t of tk){const al=[t];SYN.forEach(g=>{if(g.includes(t))g.forEach(w=>al.push(w))});
+   if(a.includes(t))continue;strong=false;if(p.includes(t)||al.some(w=>a.includes(w)||p.includes(w)))continue;ok=false;break}
+  if(ok)(strong?qs1:qs2).add(o.id)});
+ [...qs1,...qs2].forEach(i=>{let p=byId[i].p;while(p&&p.p){if(!qs1.has(p.id)&&!qs2.has(p.id))qa.add(p.id);p=p.p}})}
+const RR=[0,30,22,16];
+let STARS="",tipId=null,tipX=0,tipY=0,tipT=0,lastK=null;
+function stars(){if(STARS)return STARS;let x=7,t="";const r=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=0;i<140;i++)t+=`<circle class="star" cx="${((r()-.5)*3200).toFixed(0)}" cy="${((r()-.5)*3200).toFixed(0)}" r="${(.8+r()*1.6).toFixed(1)}" opacity="${(.15+r()*.5).toFixed(2)}"/>`;return STARS=t}
+const maxTier=S=>S>4.2?1:S>2.2?2:3,zk=()=>Math.round(Math.log(cam.s)*8)*10+maxTier(cam.s);
+function drawTree(){
+ runSearch();const sq=q.trim()!=="";
+ lastK=zk();const S=cam.s,z=Math.max(1,Math.min(2,S/2.2)),zl=Math.max(1,Math.min(S/1.2,4)),ze=Math.max(1,S/2.5);
+ const heat=document.getElementById("heat").checked&&(showStats||isAdmin);let s=stars();
+ for(let d=1;d<=Math.ceil(MX/RS);d++)s+=`<circle class="ring" r="${d*RS}"/>`;
+ const f=v=>v.toFixed(1),hx=r=>[0,1,2,3,4,5].map(k=>{const q=(-90+60*k)*Math.PI/180;return (r*Math.cos(q)).toFixed(1)+","+(r*Math.sin(q)).toFixed(1)}).join(" ");
+ const route=(P,o)=>{if(!P.p||Math.abs(o.a-P.a)<1e-3)return `M${f(P.x)} ${f(P.y)}L${f(o.x)} ${f(o.y)}`;const rp=P.d*RS,df=o.a-P.a;
+  return `M${f(P.x)} ${f(P.y)}A${rp} ${rp} 0 ${Math.abs(df)>Math.PI?1:0} ${df>0?1:0} ${f(rp*Math.cos(o.a))} ${f(rp*Math.sin(o.a))}L${f(o.x)} ${f(o.y)}`};
+ const ed=o=>{const P=o.p,own=mine.has(o.id),pOk=!P.p||mine.has(P.id),on=own&&pOk,av=!own&&pOk;
+  return [on,`<path class="e b${o.col}${on?" on":av?" av":""}${sq&&!(qs1.has(o.id)||qs2.has(o.id)||qa.has(o.id))?" qd":""}" style="stroke-width:${((on?5:3)*ze).toFixed(1)}px" d="${route(P,o)}"/>`]};
+ const le=(x,o)=>{const on=mine.has(o.id)&&mine.has(x.id),av=!mine.has(o.id)&&mine.has(x.id);return [on,`<path class="e b${o.col}${on?" on":av?" av":""}${sq&&!(qs1.has(o.id)||qs2.has(o.id)||qa.has(o.id))?" qd":""}" style="stroke-width:${((on?5:3)*ze).toFixed(1)}px" d="${route(x,o)}"/>`]};
+ const E=[];nodes.forEach(o=>{if(!o.p)return;E.push(ed(o));o.lk.forEach(x=>E.push(le(x,o)))});
+ E.filter(e=>!e[0]).forEach(e=>s+=e[1]);E.filter(e=>e[0]).forEach(e=>s+=e[1]);
+ const I={};nodes.forEach(o=>{const st=!o.p?"root":mine.has(o.id)?"sel":reach(o)?"avail":"lock",mt=meta[o.id],t=(mt&&mt.size)||Math.min(o.d,3),R=(o.p?RR[t]:44)*z;I[o.id]={st,mt,t,R}});
+ const maxT=maxTier(S);
+ const boxes=[],hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],LB={};
+ const nb=nodes.map(o=>[o.x-I[o.id].R-4,o.y-I[o.id].R-4,o.x+I[o.id].R+4,o.y+I[o.id].R+4]);
+ const tw=(t,fs)=>{let w=0;for(const ch of t)w+=(ch.charCodeAt(0)>255?1.04:.64)*fs;return w};
+ const split=t=>{const a=[...t];if(a.length<5)return null;const h=Math.ceil(a.length/2);return [a.slice(0,h).join(""),a.slice(h).join("")]};
+ nodes.filter(o=>o.p&&(sq?(qs1.has(o.id)||qs2.has(o.id)||qa.has(o.id)):I[o.id].t<=maxT)).sort((a,b)=>{const pr=o=>qs1.has(o.id)?-2:qs2.has(o.id)?-1:I[o.id].st==="sel"?0:I[o.id].st==="avail"?1:2+o.d;return pr(a)-pr(b)}).forEach(o=>{
+  const i=I[o.id],fs=[0,17,15,13][i.t]*zl,pad=2*zl+3,off=i.R+8*zl,cs=Math.cos(o.a),sn=Math.sin(o.a),an=cs>.35?"start":cs<-.35?"end":"middle",lh=fs*1.15;
+  const txt=(o.custom?"✦ ":"")+o.l,two=split(txt),rx=cs*off,ry=sn*off+(Math.abs(cs)<.35?(sn>0?9:-9)*zl:0),up=i.R+fs*.7+4*zl,up2=i.R+fs*1.2+4*zl;
+  const C=[[rx,ry,an,[txt]]];if(two)C.push([rx,ry,an,two]);
+  C.push([0,-up,"middle",[txt]],[0,up,"middle",[txt]]);if(two)C.push([0,-up2,"middle",two],[0,up2,"middle",two]);
+  for(const [lx,ly,a2,ls] of C){
+   const w=Math.max(...ls.map(t=>tw(t,fs))),h=ls.length*lh,x=o.x+lx,y=o.y+ly,x0=a2==="start"?x:a2==="end"?x-w:x-w/2,bx=[x0-pad,y-h/2-pad/2,x0+w+pad,y+h/2+pad/2];
+   if(boxes.some(q=>hit(bx,q))||(i.t>1&&nodes.some((n,k)=>n!==o&&hit(bx,nb[k]))))continue;
+   boxes.push(bx);LB[o.id]=[lx,ly,a2,fs,ls];break}});
+ nodes.forEach(o=>{
+  const {st,mt,t,R}=I[o.id],c=counts[o.id]||0,hr=Math.min(Math.max(R+8,15*S),gap*.48);
+  s+=`<g class="nd ${st} b${o.col} t${t}${edId===o.id||pk===o.id?" ed":""}${sq&&o.p?(qs1.has(o.id)?" qs":qs2.has(o.id)?" qw":qa.has(o.id)?" qa":" qd"):""}" data-id="${esc(o.id)}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})"><circle class="hit" r="${hr.toFixed(1)}"/>`;
+  if(t===1)s+=`<polygon class="or" points="${hx(R+9)}"/>`;else if(t===2)s+=`<circle class="or2" r="${(R+5).toFixed(1)}"/>`;
+  if(o.custom){const p=r=>`0,${-r} ${r},0 0,${r} ${-r},0`;s+=`<polygon class="fr" points="${p(R+3)}"/><polygon class="in" points="${p(R-5)}"/>`}
+  else if(t===1)s+=`<polygon class="fr" points="${hx(R+2)}"/><polygon class="in" points="${hx(R-6)}"/>`;
+  else s+=`<circle class="fr" r="${R.toFixed(1)}"/><circle class="in" r="${(R-6).toFixed(1)}"/>`;
+  if(st==="sel")s+=`<circle class="gl" r="${(R-6).toFixed(1)}"/>`;
+  if(o.p)s+=`<text class="ic" y="1" style="font-size:${([0,22,16,12][t]*z).toFixed(1)}px">${(mt&&mt.icon)||(o.custom?"💡":(ICON[o.base]||"•"))}</text>`;
+  if(!o.p)s+=`<text class="rt" y="${(-10*z).toFixed(1)}" style="font-size:${(16*z).toFixed(1)}px">豐山村</text><text class="rt" y="${(12*z).toFixed(1)}" style="font-size:${(16*z).toFixed(1)}px">磐石鼓</text>`;
+  else if(LB[o.id]){const [lx,ly,an,fs,ls]=LB[o.id],y0=ly-(ls.length-1)*fs*.575;s+=`<text class="lb" x="${lx.toFixed(1)}" y="${y0.toFixed(1)}" style="text-anchor:${an};font-size:${fs.toFixed(1)}px;stroke-width:${(4*zl).toFixed(1)}px">${ls.map((t,k)=>`<tspan x="${lx.toFixed(1)}"${k?` dy="${(fs*1.15).toFixed(1)}"`:""}>${esc(t)}</tspan>`).join("")}</text>`}
+  if(heat&&o.p&&c)s+=`<g class="bd" transform="translate(${(R*.8).toFixed(1)} ${(-R*.8).toFixed(1)}) scale(${z.toFixed(2)})"><circle r="10"/><text y="0">${c}</text></g>`;
+  s+="</g>"});
+ document.getElementById("wd").innerHTML=s;setVB();{const hn=document.getElementById("hint");hn.textContent=editMode?"編輯模式：點任一節點修改名稱、說明、圖示與大小":"直接點亮你最想發展的項目";hn.style.display=(editMode||!mine.size)?"block":"none"}
+ if(tipId)showTip(tipId,tipX,tipY);
+}
+const tipEl=document.getElementById("tip");
+function tipHtml(o){
+ const d=descOf(o),c=counts[o.id]||0;
+ let h=`<div class="tt">${o.custom?"✦ ":""}${esc(o.l)}</div>`;
+ if(o.p&&o.p.p)h+=`<div class="tp">${esc(path(o.p))}</div>`;
+ if(d)h+=`<div class="td">${esc(d).replace(/\n/g,"<br>")}</div>`;
+ if(o.p){const st=mine.has(o.id)?"已點亮，再點一下取消":canPick(o)?"可以點亮":"需先點亮「"+[o.p].concat(o.lk).map(x=>esc(x.l)).join("」或「")+"」";h+=`<div class="ts">${st}</div>`;
+  if(showStats||isAdmin)h+=`<div class="ts">${c} 人選（${N?Math.round(c/N*100):0}%）</div>`}
+ return h}
+function showTip(id,cx,cy){const o=byId[id];if(!o){hideTip();return}
+ tipId=id;tipX=cx;tipY=cy;tipEl.innerHTML=tipHtml(o);tipEl.style.display="block";
+ const r=box.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;let x=cx-r.left+16,y=cy-r.top+16;
+ if(x+w>r.width-6)x=Math.max(6,cx-r.left-w-16);if(y+h>r.height-6)y=Math.max(6,cy-r.top-h-16);
+ if(tipT){x=Math.min(Math.max(6,cx-r.left-w/2),r.width-w-6);y=cy-r.top-h-30;if(y<6)y=cy-r.top+30}
+ tipEl.style.left=x+"px";tipEl.style.top=y+"px"}
+function openEd(id){const o=byId[id];if(!o||!o.p)return;
+ edId=id;hideTip();document.getElementById("sum").style.display="none";
+ const mt=meta[id]||{},el=document.getElementById("ed"),ph=o.custom?"💡":(ICON[o.base]||"•");
+ el.innerHTML=`<div class="tt">編輯：${esc(o.l)}</div><div class="tp">${esc(path(o))}</div>
+ <label class="tp">名稱<input id="ed_n" maxlength="14" value="${esc(o.l)}"></label>
+ <label class="tp">說明（末端節點會顯示在介紹卡；清空則用預設介紹）<textarea id="ed_t" rows="3" maxlength="300">${esc(descOf(o))}</textarea></label>
+ <label class="tp">圖示（一個 emoji）<input id="ed_i" maxlength="4" value="${esc(mt.icon||"")}" placeholder="${esc(ph)}"></label>
+ <label class="tp">大小<select id="ed_s">${[["0","預設（依層級）"],["1","大"],["2","中"],["3","小"]].map(([v,t])=>`<option value="${v}"${(+mt.size||0)==v?" selected":""}>${t}</option>`).join("")}</select></label>
+ <div class="tp">也可從這些天賦解鎖（同一個天賦掛在多個上游，選填）</div><div id="ed_l" style="max-height:110px;overflow:auto;border:1px solid #3a4757;border-radius:8px;padding:4px 8px;margin:3px 0 8px">${nodes.filter(x=>x.p&&x.d<o.d&&x!==o.p).map(x=>`<label class="tp" style="display:flex;gap:6px;align-items:center;margin:2px 0"><input type="checkbox" value="${esc(x.id)}"${o.lk.includes(x)?" checked":""} style="width:auto;margin:0">${"　".repeat(x.d-1)}${esc(x.l)}</label>`).join("")}</div>
+ <div><button class="btn pri" id="ed_ok">儲存</button> <button class="btn" id="ed_rs">還原預設</button>${o.custom?' <button class="btn" id="ed_dl">刪除天賦</button>':""} <button class="btn" id="ed_x">關閉</button> <span class="ts" id="ed_m"></span></div>`;
+ el.style.display="block";drawTree();
+ const g=i=>document.getElementById(i),m=g("ed_m");
+ g("ed_x").onclick=closeEd;
+ g("ed_ok").onclick=()=>{if(!db){m.textContent="單機模式無法儲存";return}const nm=g("ed_n").value.trim();
+  db.doc("notes/"+id).set({text:g("ed_t").value.trim(),icon:g("ed_i").value.trim(),size:+g("ed_s").value||0,links:[...document.querySelectorAll("#ed_l input:checked")].map(i=>i.value),name:nm&&nm!==o.base?nm:""}).then(()=>{m.textContent="已儲存 ✓"}).catch(()=>{m.textContent="沒有權限"})};
+ g("ed_rs").onclick=()=>{if(!db)return;db.doc("notes/"+id).delete().then(()=>{m.textContent="已還原預設";setTimeout(()=>{if(edId===id)openEd(id)},300)}).catch(()=>{m.textContent="沒有權限"})};
+ const dl=g("ed_dl");if(dl)dl.onclick=()=>{if(db)db.doc("notes/"+id).delete().catch(()=>{});delNode(id);closeEd()};
+}
+function closeEd(){edId=null;document.getElementById("ed").style.display="none";drawTree()}
+let pk=null;
+function closeIntro(){document.getElementById("intro").style.display="none";if(pk){pk=null;drawTree()}}
+function showIntro(id){const o=byId[id],el=document.getElementById("intro");
+ if(!o||!o.p||(o.kids.length&&!pk)){closeIntro();return}
+ hideTip();document.getElementById("sum").style.display="none";
+ el.innerHTML=`<div class="tt">${esc((meta[id]&&meta[id].icon)||(o.custom?"💡":(ICON[o.base]||"•")))} ${esc(o.l)}</div><div class="tp">${esc(path(o.p))}</div><div class="td">${descOf(o)?esc(descOf(o)).replace(/\n/g,"<br>"):o.kids.length?"":"這個點子還沒有介紹。"}</div><div class="ts">${mine.has(id)?"已點亮，再點一下節點可取消":canPick(o)?"可以點亮":"需先點亮上一層才能選這個"}</div><div style="margin-top:8px">${pk?`<button class="btn pri" id="intp" style="padding:12px 22px;margin-right:8px"${mine.has(id)||canPick(o)?"":" disabled"}>${mine.has(id)?"取消選擇":"✓ 點亮"}</button>`:""}<button class="btn" id="intx" style="padding:12px 18px">關閉</button></div>`;
+ if(pk){const b=document.getElementById("intp");b.onclick=()=>{toggle(id);showIntro(id)};if(!mine.has(id)&&canPick(o))el.querySelector(".ts").textContent="再按一下節點，或按下面的按鈕點亮"}
+ el.style.display="block";document.getElementById("intx").onclick=closeIntro}
+function hideTip(){tipId=null;tipEl.style.display="none"}
+function sumData(){const ids=[...mine].map(i=>byId[i]).filter(Boolean),ends=ids.filter(o=>!o.kids.some(k=>mine.has(k.id))),by={};
+ ends.forEach(o=>{let t=o;while(t.d>1)t=t.p;(by[t.l]=by[t.l]||[]).push(path(o).split(" › ").slice(1).join(" › ")||"（整條主線）")});return{n:ids.length,by}}
+function sumText(){const d=sumData();let t="我的磐石鼓天賦（共 "+d.n+" 點）";for(const k in d.by)t+="\n【"+k+"】\n"+d.by[k].map(x=>"・"+x).join("\n");return t}
+function toggleSum(){const el=document.getElementById("sum");if(el.style.display!=="none"){el.style.display="none";return}
+ const d=sumData();let h=`<div class="tt">我的天賦（共 ${d.n} 點）</div>`;
+ if(!d.n)h+='<p style="color:#8fa0b3">還沒有點亮任何項目。</p>';
+ for(const k in d.by)h+=`<div class="tp" style="margin-top:8px">${esc(k)}</div>`+d.by[k].map(x=>`<div>・${esc(x)}</div>`).join("");
+ h+='<div style="margin-top:10px"><button class="btn" id="sumc">複製文字</button> <button class="btn" id="sumx">關閉</button> <span class="ts" id="summ"></span></div>';
+ el.innerHTML=h;el.style.display="block";
+ document.getElementById("sumx").onclick=()=>{el.style.display="none"};
+ document.getElementById("sumc").onclick=()=>{const m=document.getElementById("summ");(navigator.clipboard?navigator.clipboard.writeText(sumText()):Promise.reject()).then(()=>{m.textContent="已複製 ✓"},()=>{m.textContent="此環境無法複製"})}}
+const sv=document.getElementById("sv"),box=document.getElementById("tree");
+function setVB(){const w=box.clientWidth||360,h=box.clientHeight||500;sv.setAttribute("viewBox",`${cam.cx-w*cam.s/2} ${cam.cy-h*cam.s/2} ${w*cam.s} ${h*cam.s}`)}
+let raf=0;function applyCam(){setVB();if(zk()!==lastK&&!raf)raf=requestAnimationFrame(()=>{raf=0;if(zk()!==lastK)drawTree()})}
+function focusBr(k){const ns=[nodes[0]].concat(nodes.filter(o=>o.p&&o.br===k)),xs=ns.map(o=>o.x),ys=ns.map(o=>o.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=box.clientWidth||360,h=box.clientHeight||500;
+ cam.cx=(x0+x1)/2;cam.cy=(y0+y1)/2;cam.s=Math.max((x1-x0+260)/w,(y1-y0+260)/h);applyCam()}
+function fit(all){const w=box.clientWidth||360,h=box.clientHeight||500;cam.cx=0;cam.cy=0;cam.s=2*((all?MX:Math.min(MX,RS*2.5))+110)/Math.min(w,h);applyCam()}
+function zoom(f,px,py){const w=box.clientWidth||360,h=box.clientHeight||500,ns=Math.min(8,Math.max(.3,cam.s*f)),wx=cam.cx+(px-w/2)*cam.s,wy=cam.cy+(py-h/2)*cam.s;cam.s=ns;cam.cx=wx-(px-w/2)*ns;cam.cy=wy-(py-h/2)*ns;applyCam()}
+function near(x,y){let best=null,d=32;sv.querySelectorAll(".nd .hit").forEach(h=>{const r=h.getBoundingClientRect(),k=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(k<d){d=k;best=h.parentNode}});return best}
+function touchPick(id){const o=byId[id];if(!o||!o.p)return;
+ if(pk===id){toggle(id);showIntro(id);return}
+ pk=id;if(cam.s>1.4){cam.s=1.2;cam.cx=o.x;cam.cy=o.y+box.clientHeight*.18*cam.s}
+ applyCam();drawTree();showIntro(id)}
+const P=new Map();let mv=0,pd=0,dt=null;
+let lp=0,lt=0,sx=0,sy=0,tol=8;
+sv.addEventListener("pointerdown",e=>{hideTip();lp=0;clearTimeout(lt);dt=P.size===0?(e.target.closest(".nd")||(e.pointerType==="touch"?near(e.clientX,e.clientY):null)):null;P.set(e.pointerId,{x:e.clientX,y:e.clientY});mv=0;pd=0;sx=e.clientX;sy=e.clientY;tol=e.pointerType==="touch"?14:6;sv.setPointerCapture(e.pointerId);
+ if(e.pointerType==="touch"&&dt){const id=dt.dataset.id,x=e.clientX,y=e.clientY;lt=setTimeout(()=>{if(mv<tol&&P.size===1){lp=1;tipT=1;showTip(id,x,y);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}},450)}});
+sv.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const g=!P.size&&e.target.closest&&e.target.closest(".nd");if(g){tipT=0;showTip(g.dataset.id,e.clientX,e.clientY)}else if(tipId)hideTip()});
+sv.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")hideTip()});
+sv.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(!p)return;
+ if(P.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;mv=Math.max(mv,Math.hypot(e.clientX-sx,e.clientY-sy));p.x=e.clientX;p.y=e.clientY;if(mv>=tol){cam.cx-=dx*cam.s;cam.cy-=dy*cam.s;applyCam()}}
+ else if(P.size===2){p.x=e.clientX;p.y=e.clientY;mv=999;const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd){const r=box.getBoundingClientRect();zoom(pd/d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}pd=d}});
+const pend=e=>{P.delete(e.pointerId);pd=0};
+sv.addEventListener("pointerup",e=>{clearTimeout(lt);const tap=P.size===1&&mv<tol&&dt&&!lp;const id=tap&&dt.dataset.id;pend(e);dt=null;lp=0;if(id){if(editMode){closeIntro();openEd(id)}else if(e.pointerType==="touch")touchPick(id);else{pk=null;toggle(id);showIntro(id)}}});
+sv.addEventListener("pointercancel",pend);
+sv.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();zoom(e.deltaY>0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+window.addEventListener("resize",applyCam);
+document.getElementById("fold").onclick=e=>{const f=document.body.classList.toggle("fold");e.target.textContent=f?"▼ 展開面板":"▲ 收起面板";applyCam()};
+document.getElementById("zi").onclick=()=>zoom(1/1.35,box.clientWidth/2,box.clientHeight/2);
+document.getElementById("zo").onclick=()=>zoom(1.35,box.clientWidth/2,box.clientHeight/2);
+document.getElementById("zf").onclick=()=>fit(true);
+function flyTo(ids){const ns=ids.map(i=>byId[i]).filter(Boolean);if(!ns.length)return;const xs=ns.map(o=>o.x),ys=ns.map(o=>o.y),w=box.clientWidth||360,h=box.clientHeight||500;
+ cam.cx=(Math.min(...xs)+Math.max(...xs))/2;cam.cy=(Math.min(...ys)+Math.max(...ys))/2;cam.s=Math.max(1.4,(Math.max(...xs)-Math.min(...xs)+300)/w,(Math.max(...ys)-Math.min(...ys)+300)/h);applyCam()}
+const qi=document.getElementById("q"),qr=document.getElementById("qres");
+function showRes(){const k=q.trim()!=="",ms=[...qs1,...qs2].map(i=>byId[i]).filter(Boolean),more=ms.length-10;
+ qr.innerHTML=k?(ms.length?ms.slice(0,10).map(o=>`<div class="qi" data-id="${esc(o.id)}"><b>${esc((meta[o.id]&&meta[o.id].icon)||(o.custom?"💡":(ICON[o.base]||"•")))} ${esc(o.l)}</b><span>${esc(path(o.p)||"主線")}</span></div>`).join("")+(more>0?`<div class="qm">還有 ${more} 個相關項目，已在樹上標出</div>`:""):'<div class="qm">找不到相關的天賦</div>'):"";qr.style.display=k?"block":"none"}
+qi.oninput=()=>{q=qi.value;drawTree();showRes()};
+qi.onfocus=showRes;
+qi.onkeydown=e=>{if(e.key==="Enter"){qr.style.display="none";qi.blur();flyTo([...qs1].length?[...qs1]:[...qs2])}if(e.key==="Escape"){qi.value="";q="";drawTree();showRes()}};
+qr.onclick=e=>{const it=e.target.closest(".qi");if(!it)return;const id=it.dataset.id;qr.style.display="none";qi.blur();flyTo([id]);
+ const o=byId[id],r=box.getBoundingClientRect(),w=box.clientWidth||360,h=box.clientHeight||500;tipT=1;showTip(id,r.left+w/2,r.top+h/2)};
+document.getElementById("fa").onclick=()=>focusBr(0);
+document.getElementById("fbb").onclick=()=>focusBr(1);
+document.getElementById("sumb").onclick=()=>{closeEd();closeIntro();toggleSum()};
+document.getElementById("edb").onclick=()=>{editMode=!editMode;const b=document.getElementById("edb");b.classList.toggle("pri",editMode);b.textContent=editMode?"✏️ 編輯中":"✏️ 編輯模式";document.getElementById("tree").classList.toggle("edit",editMode);if(editMode)drawTree();else closeEd()};
+function bars(list,cls,max){return list.map(([o,c])=>`<div class="row"><span title="${esc(path(o))}">${o.custom?"✦ ":""}${esc(o.l)}</span><div class="trk"><i class="${cls}" style="width:${max?c/max*100:0}%"></i></div><b>${c}</b></div>`).join("")||'<p class="mut">目前還沒有資料</p>'}
+const cfgObj=o=>Object.assign({gap,budget,showStats,allowAdd,open:isOpen,round:round||0},o);
+function groups(){return nodes.filter(o=>o.d===1||o.d===2).filter(o=>o.d===2||o.custom).map(h=>({name:h.p.p?h.p.l+"／"+h.l:h.l,
+ list:desc(h).map(i=>byId[i]).sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0))}))}
+function drawStats(adm){
+ const all=nodes.filter(o=>o.p).map(o=>[o,counts[o.id]||0]);
+ const top=all.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=top.length?top[0][1]:0;
+ const cat=all.filter(x=>x[0].d==2),cm=Math.max(1,...cat.map(x=>x[1]));
+ const zero=all.filter(x=>!x[1]).map(x=>x[0]);
+ const cu=all.filter(x=>x[0].custom).sort((a,b)=>b[1]-a[1]);
+ const avg=N?(Object.values(counts).reduce((a,b)=>a+b,0)/N).toFixed(1):0;
+ let h=`<div class="card">${statGrp?"【"+statGrp+"】 ":""}<b>${N}</b> 人參與，平均每人用了 <b>${avg}</b> 點</div>
+ <h2>最熱門 Top 10</h2>${bars(top,"",mx)}
+ <h2>各大類人氣</h2>${bars(cat,"g",cm)}
+ <h2>新提案排行（下一輪調查候選）</h2>${bars(cu,"n",Math.max(1,...cu.map(x=>x[1])))}`;
+ if(adm){
+  const top5=top.slice(0,5);
+  h=`<div data-s="sum"><div class="nums"><div class="card"><b>${N}</b>人參與</div><div class="card"><b>${Object.keys(opinions).length}</b>則意見</div></div>
+  <h2>大家最想做的前 5 名</h2>${bars(top5,"",mx)}
+  <h2>每個項目的票數</h2>${groups().map(g=>`<div class="card"><b>${esc(g.name)}</b>${g.list.map(o=>{const c=counts[o.id]||0;return `<div class="it"><div><span>${esc(o.l)}${o.d>3?`<small>（${esc(o.p.l)}）</small>`:""}</span><b>${c} 人</b></div><div class="trk"><i style="width:${N?c/N*100:0}%"></i></div></div>`}).join("")}</div>`).join("")}
+  <details id="more"${moreOpen?" open":""}><summary>看更多統計與下載</summary>
+  <label>族群篩選<select id="gsel"><option value="">全部</option>${GROUPS.concat("未填").map(x=>`<option${x===statGrp?" selected":""}>${x}</option>`).join("")}</select></label>
+  <h2>各大類人氣</h2>${bars(cat,"g",cm)}
+  <h2>新提案排行</h2>${bars(cu,"n",Math.max(1,...cu.map(x=>x[1])))}
+  <h2>還沒有人選（${zero.length}）</h2><div class="tags">${zero.map(o=>`<span>${esc(o.l)}</span>`).join("")||'<span>都有人選了</span>'}</div>
+  <h2>下載 CSV</h2><button class="btn" id="e1">逐項統計</button> <button class="btn" id="e2">每人選擇</button> <span class="mut" id="em"></span></details></div>
+  <div data-s="set"><h2>調查設定</h2><div class="card"><label>每人天賦點上限（0 ＝ 不限制）<input id="bin" type="number" min="0" value="${budget}"></label>
+  <label>節點最小間距（預設 110，越大越疏）<input id="gin" type="number" min="70" max="240" value="${gap}"></label>
+  <label class="ck"><input type="checkbox" id="c_open"${isOpen?" checked":""}>調查開放中（關閉後參與者只能瀏覽）</label>
+  <label class="ck"><input type="checkbox" id="c_add"${allowAdd?" checked":""}>允許參與者新增天賦</label>
+  <label class="ck"><input type="checkbox" id="c_stat"${showStats?" checked":""}>前台顯示統計與人氣</label>
+  <button class="btn pri" id="bset">儲存設定</button> <span class="mut" id="bm"></span></div>
+  <h2>新提案管理</h2>${cu.map(([o,c])=>`<div class="li"><span>✦ ${esc(o.l)}<br><span class="mut">${esc(path(o.p))} · ${c} 人選</span></span><button class="btn" data-del="${esc(o.id)}">刪除</button></div>`).join("")||'<p class="mut">還沒有人提案。</p>'}
+  ${isOwner?`<h2>開始下一輪</h2><div class="card"><p class="mut">會清除所有人的選擇，新增的天賦會保留。請先匯出資料。</p><button class="btn" id="rst">清空所有人的選擇</button> <span class="mut" id="rm"></span></div>`:""}</div>`}
+ const sc=document.getElementById("stats");if(adm&&sc.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ sc.innerHTML=h;
+ if(!adm)return;
+ showSec();document.getElementById("more").ontoggle=e=>{moreOpen=e.target.open};
+ const g=i=>document.getElementById(i);
+ g("bset").onclick=()=>{const m=g("bm");if(!db){m.textContent="單機模式無法儲存";return}
+  db.doc("config/main").set(cfgObj({gap:Math.min(240,Math.max(70,parseInt(g("gin").value)||110)),budget:Math.max(0,parseInt(g("bin").value)||0),showStats:g("c_stat").checked,allowAdd:g("c_add").checked,open:g("c_open").checked})).then(()=>{m.textContent="已儲存 ✓"}).catch(()=>{m.textContent="沒有權限"})};
+ g("gsel").onchange=e=>{statGrp=e.target.value;e.target.blur();sync();render()};
+ g("e1").onclick=()=>{const r=[["分類","項目","上一層","人數","占參與者%"]];
+  groups().forEach(x=>x.list.forEach(o=>{const c=counts[o.id]||0;r.push([x.name,o.l,o.p.l,c,N?Math.round(c/N*100):0])}));dl("逐項統計.csv",r)};
+ g("e2").onclick=()=>{const r=[["受訪者","族群","點數","已選項目"]];let i=0;for(const u in picksMap){if(!picksMap[u].length)continue;i++;r.push(["P"+i,grpMap[u]||"未填",picksMap[u].length,picksMap[u].map(x=>byId[x]?path(byId[x]):x).join(" | ")])}dl("每人選擇.csv",r)};
+ const rb=g("rst");if(rb){let c=0;rb.onclick=()=>{if(!c){c=1;rb.textContent="再按一次確認清空";return}
+  db.doc("config/main").set(cfgObj({round:(round||0)+1})).then(()=>Promise.all(Object.keys(picksMap).map(u=>db.doc("picks/"+u).delete()))).then(()=>{g("rm").textContent="已清空 ✓"}).catch(()=>{g("rm").textContent="失敗，只有擁有者可清空"})}}
+}
+async function dl(name,rows){
+ const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const em=document.getElementById("em");
+ const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),x=document.createElement("a");
+ x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);em.textContent="已匯出"
+}
+function drawAdd(){
+ const os=document.getElementById("opn"),ov=os.value;
+ os.innerHTML='<option value="">整體／其他</option>'+nodes.filter(o=>o.p).map(o=>`<option value="${esc(o.id)}">${"　".repeat(o.d-1)}${esc(o.l)}</option>`).join("");
+ if(byId[ov])os.value=ov;
+ const sel=document.getElementById("par"),v=sel.value;
+ sel.innerHTML=nodes.map(o=>`<option value="${esc(o.id)}">${"　".repeat(o.d)}${esc(o.l)}</option>`).join("");
+ if(v&&byId[v])sel.value=v;
+ const cu=nodes.filter(o=>o.custom);
+ document.getElementById("plist").innerHTML=cu.map(o=>`<div class="li"><span>✦ ${esc(o.l)}<br><span class="mut">${esc(path(o.p))} · ${counts[o.id]||0} 人選</span></span>${o.by===uid?`<button class="btn" data-del="${esc(o.id)}">刪除</button>`:""}</div>`).join("")||'<p class="mut">還沒有人提出，你可以當第一個。</p>';
+}
+function render(){if(tab==="tree")drawTree();else if(tab==="stats")drawStats(false);else if(tab==="admin"){drawStats(true);drawAdm()}else drawAdd()}
+function updateUI(){
+ const nv=t=>document.querySelector('nav [data-t="'+t+'"]');
+ nv("stats").style.display=showStats?"":"none";nv("admin").style.display=isAdmin?"":"none";document.getElementById("edb").style.display=isAdmin?"":"none";if(!isAdmin&&editMode){editMode=false;closeEd()}nv("add").style.display=(allowAdd||isAdmin)?"":"none";
+ document.getElementById("heatl").style.display=(showStats||isAdmin)?"":"none";
+ if(db)setSt(stText());
+ if((tab==="stats"&&!showStats)||(tab==="admin"&&!isAdmin)||(tab==="add"&&!allowAdd&&!isAdmin))go("tree")
+}
+function full(){build();sync();document.getElementById("heat").disabled=false;render()}
+function go(t){hideTip();tab=t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+ const vt=t==="admin"?"stats":t;
+ ["tree","stats","add"].forEach(k=>{const e=document.getElementById("v"+k);e.hidden=k!==vt;if(k==="tree")e.style.display=k===vt?"flex":"none"});
+ document.getElementById("adm").hidden=t!=="admin";document.getElementById("abar").hidden=t!=="admin";render();showSec()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.getElementById("heat").onchange=render;
+document.getElementById("reset").onclick=()=>{mine.clear();closeIntro();sync();save();render()};
+document.getElementById("addb").onclick=()=>{
+ const lab=document.getElementById("lab").value.trim(),par=document.getElementById("par").value,m=document.getElementById("addm");
+ if(!allowAdd&&!isAdmin){m.textContent="目前未開放新增";return}
+ if(!lab){m.textContent="請輸入名稱";return}
+ const raw=Date.now().toString(36)+Math.random().toString(36).slice(2,6),ds=document.getElementById("ldesc").value.trim(),c={id:"c_"+raw,raw,label:lab,parent:par,by:uid,t:Date.now(),desc:ds};
+ if(db){db.doc("nodes/"+raw).set({label:lab,parent:par,by:uid,t:c.t,desc:ds}).then(()=>{m.textContent="已新增 ✓"}).catch(()=>{m.textContent="新增失敗，請檢查網路，或目前未開放新增"})}
+ else{customs.push(c);full();m.textContent="已新增（單機）✓"}
+ document.getElementById("lab").value="";document.getElementById("ldesc").value=""};
+function delNode(id){const o=byId[id];if(!o)return;
+ if(db)db.doc("nodes/"+o.raw).delete();else{customs=customs.filter(c=>c.id!==id);full()}
+ desc(o).forEach(i=>mine.delete(i));sync();save()}
+document.getElementById("plist").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.del;if(id)delNode(id)});
+document.getElementById("stats").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&isAdmin)delNode(id)});
+try{if(!localStorage.getItem("psg_wel"))document.getElementById("wel").style.display="flex"}catch(_){document.getElementById("wel").style.display="flex"}
+document.getElementById("welb").onclick=()=>{document.getElementById("wel").style.display="none";try{localStorage.setItem("psg_wel","1")}catch(_){}};
+const gs=document.getElementById("grp");gs.innerHTML='<option value="">我是…（選填）</option>'+GROUPS.map(g=>`<option>${g}</option>`).join("");gs.onchange=()=>{grp=gs.value;grpMap[uid]=grp;sync();save()};
+build();sync();fit(false);drawTree();setSt("單機模式");
+let moreOpen=false,adminKey="",opinions={},last={},subs={},drafts={};
+const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+async function pull(){
+ const k=adminKey,d=await run("list",uid,k);if(k!==adminKey)return;
+ for(const c of ["nodes","notes","config","picks","opinions"]){const j=JSON.stringify(d[c]);if(j===last[c]||!subs[c])continue;last[c]=j;
+  subs[c]({docs:Object.entries(d[c]).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}
+}
+const remote={
+ doc:p=>({set:v=>run("write","set",p,v,uid,adminKey).then(pull),delete:()=>run("write","delete",p,null,uid,adminKey).then(pull)}),
+ collection:c=>({onSnapshot:f=>{subs[c]=f}})};
+function showSec(){const cur=admSel||"sum";
+ document.querySelectorAll("#vstats [data-s]").forEach(e=>e.hidden=tab==="admin"&&e.dataset.s!==cur);
+ document.querySelectorAll("#abar button").forEach(b=>b.classList.toggle("on",b.dataset.a===cur))}
+document.getElementById("abar").onclick=e=>{const b=e.target.closest("button");if(!b)return;admSel=b.dataset.a;showSec();document.getElementById("vstats").scrollTop=0};
+function drawAdm(){
+ const L=Object.entries(opinions).sort((a,b)=>b[1].t-a[1].t);
+ document.getElementById("ops").innerHTML=`<p class="mut">共 ${L.length} 則</p><button class="btn" id="e3">下載意見 CSV</button>`+(L.map(([id,v])=>`<div class="card"><div class="mut">${esc(byId[v.node]?path(byId[v.node]):"整體／其他")}・${esc(v.grp||"未填族群")}・${new Date(v.t).toLocaleString("zh-TW")}</div><div style="white-space:pre-wrap">${esc(v.text)}</div><button class="btn" data-op="${esc(id)}">刪除</button></div>`).join("")||'<p class="mut">目前還沒有意見。</p>');
+ document.getElementById("e3").onclick=()=>dl("居民意見.csv",[["時間","項目","族群","意見"]].concat(L.map(([,v])=>[new Date(v.t).toLocaleString("zh-TW"),byId[v.node]?path(byId[v.node]):"整體／其他",v.grp||"未填",/^[=+\-@]/.test(v.text)?"'"+v.text:v.text])));
+ const box=document.getElementById("intros");if(box.contains(document.activeElement))return;
+ box.innerHTML=nodes.filter(o=>o.p&&!o.kids.length).map(o=>`<div class="card"><b>${esc(o.l)}</b><div class="mut">${esc(path(o.p))}</div><textarea rows="2" maxlength="300" data-in="${esc(o.id)}">${esc(drafts[o.id]!==undefined?drafts[o.id]:descOf(o))}</textarea><button class="btn" data-save="${esc(o.id)}">儲存</button> <span class="mut"></span></div>`).join("");
+}
+document.getElementById("adm").addEventListener("input",e=>{const i=e.target.dataset.in;if(i)drafts[i]=e.target.value});
+document.getElementById("adm").addEventListener("click",e=>{const d=e.target.dataset;
+ if(d.op)remote.doc("opinions/"+d.op).delete().catch(()=>flash("刪除失敗"));
+ if(d.save){const c=e.target.parentNode,m=c.querySelector("span"),text=c.querySelector("textarea").value.trim();if(!db){m.textContent="單機模式無法儲存";return}
+  const old=meta[d.save]||{};m.textContent="儲存中…";
+  db.doc("notes/"+d.save).set(Object.assign({},old,{text})).then(()=>{delete drafts[d.save];m.textContent="已儲存 ✓"}).catch(()=>{m.textContent="儲存失敗"})}});
+document.getElementById("opb").onclick=()=>{const t=document.getElementById("opt"),m=document.getElementById("opm"),b=document.getElementById("opb"),text=t.value.trim();
+ if(!text){m.textContent="請先寫下想法";return}
+ if(!db){m.textContent="尚未連線，意見沒有送出";return}
+ b.disabled=true;m.textContent="送出中…";
+ db.doc("opinions/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({text,node:document.getElementById("opn").value,grp,t:Date.now()}).then(()=>{t.value="";m.textContent="已送出，謝謝你 ✓"}).catch(()=>{m.textContent="送出失敗，文字還在，請再試一次"}).finally(()=>{b.disabled=false})};
+const lg=document.getElementById("lg"),lgb=document.getElementById("lgb"),lgm=document.getElementById("lgm");
+const openLg=()=>{lg.style.display="flex";lgm.textContent="";document.getElementById("wel").style.display="none"};
+lgb.onclick=()=>{if(isAdmin){adminKey="";isAdmin=isOwner=false;opinions={};drafts={};last={};document.getElementById("ops").innerHTML="";document.getElementById("intros").innerHTML="";lgb.textContent="管理者登入";updateUI();if(editMode)document.getElementById("edb").click();go("tree");pull();openLg();return}openLg()};
+document.getElementById("lgx").onclick=()=>{lg.style.display="none"};
+document.getElementById("lgf").onsubmit=async e=>{e.preventDefault();const k=document.getElementById("lgk").value;
+ if(!db){lgm.textContent="尚未連線";return}
+ lgm.textContent="確認中…";
+ try{if(!await run("login",k)){lgm.textContent="密碼不正確";return}
+  adminKey=k;isAdmin=isOwner=true;last={};await pull();document.getElementById("lgk").value="";lg.style.display="none";lgb.textContent="登出";updateUI();if(!editMode)document.getElementById("edb").click();go("admin")}
+ catch(_){lgm.textContent="連線失敗，請再試一次"}};
+(async()=>{
+ if(!(window.google&&google.script))return;
+ try{uid=localStorage.getItem("psg_uid")}catch(_){uid=null}
+ if(!uid||uid==="local"){uid="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem("psg_uid",uid)}catch(_){}}
+ mine=new Set();picksMap={};db=remote;
+ db.collection("nodes").onSnapshot(s=>{customs=s.docs.map(x=>{const v=x.data();return{id:"c_"+x.id,raw:x.id,label:v.label,parent:v.parent,by:v.by,t:v.t,desc:v.desc}});full()});
+ db.collection("picks").onSnapshot(s=>{
+  const m={},gm={};s.docs.forEach(x=>{m[x.id]=x.data().ids||[];gm[x.id]=x.data().grp||""});
+  if(!loaded){loaded=true;if(m[uid]&&!mine.size)mine=new Set(m[uid]);if(gm[uid]&&!grp){grp=gm[uid];document.getElementById("grp").value=grp}}
+  const own=[...mine];picksMap=m;picksMap[uid]=own;grpMap=gm;grpMap[uid]=grp;sync();render()});
+ db.collection("config").onSnapshot(s=>{const d=s.docs.find(x=>x.id==="main"),v=d?d.data():{};budget=+v.budget||0;const ng=Math.min(240,Math.max(70,+v.gap||110));if(ng!==gap){gap=ng;build();fit(false)}showStats=!!v.showStats;allowAdd=v.allowAdd!==false;isOpen=v.open!==false;const r=+v.round||0;if(round!==null&&r!==round)mine.clear();round=r;sync();updateUI();render()});
+ db.collection("notes").onSnapshot(s=>{notes={};meta={};s.docs.forEach(x=>{const v=x.data();if(typeof v.text==="string")notes[x.id]=v.text;meta[x.id]={icon:v.icon||"",size:+v.size||0,name:v.name||"",links:Array.isArray(v.links)?v.links:undefined}});full()});
+ db.collection("opinions").onSnapshot(s=>{opinions={};s.docs.forEach(x=>opinions[x.id]=x.data());if(tab==="admin")drawAdm()});
+ const loop=async()=>{try{await pull();updateUI()}catch(_){setSt("連線中斷，稍後重試")}setTimeout(loop,20000)};loop();
+ if(google.script.url)google.script.url.getLocation(l=>{if(l.parameter.page!=="admin")return;
+  document.body.classList.add("adm");document.querySelector("h1").textContent="🔒 磐石鼓 管理後台";
+  document.querySelector('nav [data-t="tree"]').textContent="編輯天賦樹";openLg()});
+})();
+</script>
+</body>
+</html>
